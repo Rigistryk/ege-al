@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ЕГЭ AI">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <title>ЕГЭ AI — подготовка к ЕГЭ 2027</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="logo">AI</div><div><b>ЕГЭ AI</b><small>Подготовка к ЕГЭ · 2027</small></div></div>
+    <span class="pill">Мой кабинет</span>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <p class="eyebrow">ТВОЙ УМНЫЙ ПОМОЩНИК</p>
+      <h1>Готовься уверенно.<br><span>Цель — 90+ баллов.</span></h1>
+      <p class="muted">Химия и биология — в одном приложении. Теория, практика и разбор ошибок.</p>
+      <div class="progress-card">
+        <div class="progress-head"><b>Мой прогресс</b><span>Пока нет результатов</span></div>
+        <div class="track"><i></i></div>
+        <small>Пройди входную диагностику, чтобы построить личный план.</small>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title"><h2>Предметы</h2><span>ЕГЭ 2027</span></div>
+      <div class="subject-grid">
+        <button class="subject chemistry" data-page="chemistry"><span class="subject-icon">⚗️</span><b>Химия</b><small>Теория · задания · разборы</small><span class="arrow">Открыть →</span></button>
+        <button class="subject biology" data-page="biology"><span class="subject-icon">🧬</span><b>Биология</b><small>Теория · задания · разборы</small><span class="arrow">Открыть →</span></button>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title"><h2>Моя подготовка</h2></div>
+      <div class="menu-list">
+        <button class="menu-item" data-page="diagnostic"><span>📝</span><div><b>Входная диагностика</b><small>Определим текущий уровень знаний</small></div><strong>›</strong></button>
+        <button class="menu-item" data-page="plan"><span>📅</span><div><b>План подготовки</b><small>Индивидуальный календарь до экзаменов</small></div><strong>›</strong></button>
+        <button class="menu-item" data-page="stats"><span>📊</span><div><b>Мои результаты</b><small>Баллы, прогресс и слабые темы</small></div><strong>›</strong></button>
+        <button class="menu-item" data-page="tutor"><span>✨</span><div><b>AI-преподаватель</b><small>Объяснение сложных тем и ошибок</small></div><strong>›</strong></button>
+      </div>
+    </section>
+
+    <section id="detail" class="detail hidden" aria-live="polite">
+      <button id="back" class="back">← На главную</button>
+      <p class="eyebrow">РАЗДЕЛ ПРИЛОЖЕНИЯ</p>
+      <h2 id="detail-title">Раздел</h2>
+      <p id="detail-text" class="muted"></p>
+      <div class="notice">Это первая версия интерфейса. На следующих этапах добавим реальные задания, проверку ответов и сохранение результатов.</div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a class="active" href="#home">⌂<small>Главная</small></a>
+    <button data-page="chemistry">⚗️<small>Химия</small></button>
+    <button data-page="biology">🧬<small>Биология</small></button>
+    <button data-page="plan">▦<small>План</small></button>
+  </nav>
+  <script src="app.js"></script>
+</body>
+</html>
