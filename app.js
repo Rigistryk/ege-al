@@ -204,25 +204,45 @@ function renderStudyPlan() {
       ? "Химия"
       : "Биология";
 
-  const subjects = [
-    { name: "Химия", lessons: chemistryLessons },
-    { name: "Биология", lessons: biologyLessons }
-  ];
-
-  const tasks = [];
-
-  for (let week = 0; week < 12; week++) {
-    subjects.forEach(subject => {
-      const lessonIndex = week % subject.lessons.length;
-      const lesson = subject.lessons[lessonIndex];
-
-      tasks.push({
-        subject: subject.name,
-        title: lesson.title,
-        week: week + 1
-      });
-    });
+  
+const subjects = [
+  {
+    name: "Химия",
+    lessons: chemistryLessons,
+    results: chemistryResults
+  },
+  {
+    name: "Биология",
+    lessons: biologyLessons,
+    results: biologyResults
   }
+];
+
+const tasks = [];
+
+subjects.forEach(subject => {
+  const orderedLessons = subject.lessons
+    .map((lesson, index) => {
+      const result = subject.results[index];
+
+      return {
+        lesson,
+        accuracy: result
+          ? result.score / result.total
+          : -1
+      };
+    })
+    .sort((a, b) => a.accuracy - b.accuracy);
+
+  orderedLessons.forEach((item, index) => {
+    tasks.push({
+      subject: subject.name,
+      title: item.lesson.title,
+      week: index + 1
+    });
+  });
+});
+
 
   const saved = JSON.parse(
     localStorage.getItem("studyPlanDone") || "[]"
