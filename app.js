@@ -598,87 +598,204 @@ function renderChemistryLessons() {
 
   detail.appendChild(container);
 }
-
 function openChemistryLesson(index) {
   const lesson = chemistryLessons[index];
+  const taskSet = chemistryTasks[index];
+  const notice = detail.querySelector(".notice");
 
-  title.textContent = lesson.title;
-  description.textContent = "Изучение темы";
+  if (!lesson || !taskSet || !taskSet.tasks) {
+    notice.innerHTML = `
+      <h3>Задания пока недоступны</h3>
+      <p>Попробуй открыть тему позже.</p>
+      <button class="menu-item" id="backToChemistry">
+        Назад к темам
+      </button>
+    `;
 
-  detail.querySelector(".notice").innerHTML = `
-    <h3>Теория</h3>
-    <p>${lesson.theory}</p>
-    <div style="padding:12px;background:#202b40;border-radius:10px">
-      <b>Важно запомнить</b>
-      <p>${lesson.fact}</p>
-    </div>
-    <h3 style="margin-top:20px">Проверка знаний</h3>
-    <p>${lesson.question}</p>
-    <div id="lesson-options"></div>
-    <div id="lesson-result"></div>
-    <button id="lesson-back" style="
-      margin-top:15px;padding:12px;width:100%;
-      background:#8178ff;color:white;border:0;border-radius:10px">
-      Назад к темам
-    </button>
-  `;
+    notice.querySelector("#backToChemistry").onclick =
+      renderChemistryLessons;
 
-  const options = document.querySelector("#lesson-options");
+    return;
+  }
 
-  lesson.options.forEach((option, i) => {
-    const label = document.createElement("label");
-    label.style.cssText =
-      "display:flex;gap:10px;padding:11px 0;align-items:center";
+  const tasks = taskSet.tasks;
+  let currentTask = 0;
+  let score = 0;
+  let answered = false;
 
-    const input = document.createElement("input");
-    input.type = "radio";
-    input.name = "lessonAnswer";
-    input.value = i;
+  function renderTask() {
+    const task = tasks[currentTask];
 
-    label.append(input, document.createTextNode(option));
-    options.appendChild(label);
-  });
+    notice.innerHTML = `
+      <h2>${lesson.title}</h2>
 
-  const check = document.createElement("button");
-  check.textContent = "Проверить ответ";
-  check.style.cssText =
-    "padding:12px;width:100%;background:#6558d9;color:white;border:0;border-radius:10px;margin-top:12px";
+      <p>
+        Задание ${currentTask + 1} из ${tasks.length}
+      </p>
 
-  options.appendChild(check);
+      <div style="
+        height:7px;
+        background:#303b50;
+        border-radius:10px;
+        margin:12px 0 20px;
+        overflow:hidden;
+      ">
+        <div style="
+          width:${((currentTask + 1) / tasks.length) * 100}%;
+          height:100%;
+          background:#9b7cff;
+        "></div>
+      </div>
 
-  check.addEventListener("click", () => {
-    const selected = document.querySelector(
-      'input[name="lessonAnswer"]:checked'
+      <h3>${task.question}</h3>
+
+      <div id="taskOptions">
+        ${task.options.map((option, i) => `
+          <label style="
+            display:block;
+            padding:12px;
+            margin:9px 0;
+            background:#202b40;
+            border-radius:10px;
+          ">
+            <input
+              type="radio"
+              name="chemistryAnswer"
+              value="${i}"
+              style="margin-right:8px"
+            >
+            ${option}
+          </label>
+        `).join("")}
+      </div>
+
+      <div id="taskFeedback"></div>
+
+      <button
+        class="menu-item"
+        id="checkChemistryAnswer"
+        style="margin-top:15px"
+      >
+        Проверить ответ
+      </button>
+    `;
+
+    notice.querySelector("#checkChemistryAnswer").onclick =
+      checkAnswer;
+  }
+
+  function checkAnswer() {
+    if (answered) return;
+
+    const selected = notice.querySelector(
+      'input[name="chemistryAnswer"]:checked'
     );
 
-    const result = document.querySelector("#lesson-result");
-
     if (!selected) {
-      result.textContent = "Сначала выбери ответ.";
+      notice.querySelector("#taskFeedback").innerHTML = `
+        <p style="color:#ffbd69">
+          Сначала выбери вариант ответа.
+        </p>
+      `;
       return;
     }
 
-    const correct = Number(selected.value) === lesson.answer;
+    answered = true;
 
-    result.innerHTML = `
-      <div style="padding:13px;margin-top:12px;background:#202b40;border-radius:10px">
+    const correct = Number(selected.value) === tasks[currentTask].answer;
+
+    if (correct) {
+      score++;
+    }
+
+    notice.querySelector("#taskFeedback").innerHTML = `
+      <div style="
+        padding:13px;
+        margin-top:12px;
+        background:#202b40;
+        border-radius:10px;
+      ">
         <b style="color:${correct ? "#5bd6a2" : "#ff8585"}">
           ${correct ? "Правильно!" : "Ответ неверный"}
         </b>
-        <p>Правильный ответ: ${lesson.options[lesson.answer]}</p>
-        <p>${lesson.explanation}</p>
+
+        <p>${tasks[currentTask].explanation}</p>
       </div>
+
+      <button
+        class="menu-item"
+        id="nextChemistryTask"
+        style="margin-top:12px"
+      >
+        ${currentTask === tasks.length - 1
+          ? "Завершить тему"
+          : "Следующее задание"}
+      </button>
     `;
 
-    check.disabled = true;
-  });
+    notice.querySelector("#nextChemistryTask").onclick = nextTask;
+  }
 
-  document.querySelector("#lesson-back").addEventListener(
-    "click",
-    renderChemistryLessons
-  );
+  function nextTask() {
+    if (currentTask < tasks.length - 1) {
+      currentTask++;
+      answered = false;
+      renderTask();
+    } else {
+      finishLesson();
+    }
+  }
+
+  function finishLesson() {
+    let results = JSON.parse(
+      localStorage.getItem("chemistryLessonResults") || "{}"
+    );
+
+    results[index] = {
+      score: score,
+      total: tasks.length,
+      date: new Date().toISOString()
+    };
+
+    localStorage.setItem(
+      "chemistryLessonResults",
+      JSON.stringify(results)
+    );
+
+    notice.innerHTML = `
+      <h2>Тема завершена!</h2>
+
+      <div style="
+        padding:20px;
+        margin:15px 0;
+        background:#202b40;
+        border-radius:12px;
+        text-align:center;
+      ">
+        <div style="font-size:32px;font-weight:bold">
+          ${score} из ${tasks.length}
+        </div>
+
+        <p>
+          ${score === tasks.length
+            ? "Отличный результат!"
+            : score >= 2
+              ? "Хорошая работа! Продолжай тренироваться."
+              : "Повтори теорию и попробуй ещё раз."}
+        </p>
+      </div>
+
+      <button class="menu-item" id="backToTopics">
+        К списку тем
+      </button>
+    `;
+
+    notice.querySelector("#backToTopics").onclick =
+      renderChemistryLessons;
+  }
+
+  renderTask();
 }
-
 function showStats() {
   title.textContent = "Мои результаты";
   description.textContent = "";
