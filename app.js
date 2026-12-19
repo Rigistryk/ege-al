@@ -123,15 +123,13 @@ function showPage(page) {
       "Даты экзаменов 2027: химия — 1 июня, биология — 15 июня. После диагностики определим приоритетные темы.";
     return;
   }
-
   if (page === "chemistry" || page === "biology") {
     title.textContent = page === "chemistry" ? "Химия" : "Биология";
     description.textContent =
       "Здесь будут теория, задания ЕГЭ, практические упражнения и подробные объяснения.";
     detail.querySelector(".notice").textContent =
-      "Учебные материалы будем добавлять по темам и уровню сложности.";
-    return;
-  }
+      "Учебные материалы будем добавлять по темам и уровню сложност
+  
 
   if (page === "tutor") {
     title.textContent = "AI-преподаватель";
@@ -171,6 +169,163 @@ function showDiagnostic() {
       <div id="quizResult"></div>
     </div>
   `;
+}
+
+const chemistryLessons = [
+  {
+    title: "Строение атома",
+    theory: "Атом состоит из ядра и электронной оболочки. Ядро содержит протоны и нейтроны. Электроны располагаются на энергетических уровнях. Порядковый номер элемента равен заряду ядра и числу протонов.",
+    fact: "Для нейтрального атома число электронов равно числу протонов.",
+    question: "Какое число протонов содержит атом хлора с порядковым номером 17?",
+    options: ["7", "17", "35", "18"],
+    answer: 1,
+    explanation: "Порядковый номер хлора равен 17, поэтому в его ядре 17 протонов."
+  },
+  {
+    title: "Химическая связь",
+    theory: "Основные типы химической связи: ковалентная неполярная, ковалентная полярная, ионная и металлическая. Ковалентная связь образуется за счёт общих электронных пар.",
+    fact: "В молекуле H₂ связь ковалентная неполярная, а в HCl — ковалентная полярная.",
+    question: "Какой тип связи в молекуле Cl₂?",
+    options: ["Ионная", "Металлическая", "Ковалентная неполярная", "Ковалентная полярная"],
+    answer: 2,
+    explanation: "Атомы хлора одинаковые, поэтому общая электронная пара распределена между ними равномерно."
+  },
+  {
+    title: "Классификация веществ",
+    theory: "Неорганические вещества подразделяют на простые и сложные. Основные классы сложных веществ: оксиды, кислоты, основания и соли.",
+    fact: "NaOH — основание, H₂SO₄ — кислота, CaO — оксид.",
+    question: "К какому классу относится CaCO₃?",
+    options: ["Кислота", "Соль", "Основание", "Оксид"],
+    answer: 1,
+    explanation: "CaCO₃ — карбонат кальция, соль угольной кислоты."
+  },
+  {
+    title: "Окислительно-восстановительные реакции",
+    theory: "Окисление — отдача электронов и повышение степени окисления. Восстановление — присоединение электронов и понижение степени окисления.",
+    fact: "Окислитель принимает электроны, восстановитель отдаёт электроны.",
+    question: "Как изменяется степень окисления серы при переходе S⁰ → S²⁻?",
+    options: ["Повышается", "Понижается", "Не меняется", "Сначала повышается"],
+    answer: 1,
+    explanation: "Степень окисления уменьшается с 0 до −2. Сера принимает два электрона и восстанавливается."
+  },
+  {
+    title: "Химические реакции",
+    theory: "По числу и составу реагентов и продуктов различают реакции соединения, разложения, замещения и обмена.",
+    fact: "AB + C → AC + B — общая схема реакции замещения.",
+    question: "К какому типу относится реакция CaCO₃ → CaO + CO₂?",
+    options: ["Соединения", "Разложения", "Замещения", "Обмена"],
+    answer: 1,
+    explanation: "Из одного сложного вещества образуются два вещества. Это реакция разложения."
+  }
+];
+
+function renderChemistryLessons() {
+  title.textContent = "Химия — теория и практика";
+  description.textContent = "Изучай темы последовательно и проверяй знания после каждой.";
+  
+  detail.querySelector(".notice").innerHTML =
+    "<b>Учебная программа</b><p>Выбери тему, прочитай теорию и выполни тренировочное задание.</p>";
+
+  const container = document.createElement("div");
+  container.style.marginTop = "14px";
+
+  chemistryLessons.forEach((lesson, index) => {
+    const button = document.createElement("button");
+    button.className = "menu-item";
+    button.style.marginTop = "9px";
+    button.innerHTML = `
+      <span>⚗️</span>
+      <div>
+        <b>${index + 1}. ${lesson.title}</b>
+        <small>Теория и тренировочное задание</small>
+      </div>
+      <strong>›</strong>
+    `;
+    button.addEventListener("click", () => openChemistryLesson(index));
+    container.appendChild(button);
+  });
+
+  detail.appendChild(container);
+}
+
+function openChemistryLesson(index) {
+  const lesson = chemistryLessons[index];
+
+  title.textContent = lesson.title;
+  description.textContent = "Изучение темы";
+
+  detail.querySelector(".notice").innerHTML = `
+    <h3>Теория</h3>
+    <p>${lesson.theory}</p>
+    <div style="padding:12px;background:#202b40;border-radius:10px">
+      <b>Важно запомнить</b>
+      <p>${lesson.fact}</p>
+    </div>
+    <h3 style="margin-top:20px">Проверка знаний</h3>
+    <p>${lesson.question}</p>
+    <div id="lesson-options"></div>
+    <div id="lesson-result"></div>
+    <button id="lesson-back" style="
+      margin-top:15px;padding:12px;width:100%;
+      background:#8178ff;color:white;border:0;border-radius:10px">
+      Назад к темам
+    </button>
+  `;
+
+  const options = document.querySelector("#lesson-options");
+
+  lesson.options.forEach((option, i) => {
+    const label = document.createElement("label");
+    label.style.cssText =
+      "display:flex;gap:10px;padding:11px 0;align-items:center";
+
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "lessonAnswer";
+    input.value = i;
+
+    label.append(input, document.createTextNode(option));
+    options.appendChild(label);
+  });
+
+  const check = document.createElement("button");
+  check.textContent = "Проверить ответ";
+  check.style.cssText =
+    "padding:12px;width:100%;background:#6558d9;color:white;border:0;border-radius:10px;margin-top:12px";
+
+  options.appendChild(check);
+
+  check.addEventListener("click", () => {
+    const selected = document.querySelector(
+      'input[name="lessonAnswer"]:checked'
+    );
+
+    const result = document.querySelector("#lesson-result");
+
+    if (!selected) {
+      result.textContent = "Сначала выбери ответ.";
+      return;
+    }
+
+    const correct = Number(selected.value) === lesson.answer;
+
+    result.innerHTML = `
+      <div style="padding:13px;margin-top:12px;background:#202b40;border-radius:10px">
+        <b style="color:${correct ? "#5bd6a2" : "#ff8585"}">
+          ${correct ? "Правильно!" : "Ответ неверный"}
+        </b>
+        <p>Правильный ответ: ${lesson.options[lesson.answer]}</p>
+        <p>${lesson.explanation}</p>
+      </div>
+    `;
+
+    check.disabled = true;
+  });
+
+  document.querySelector("#lesson-back").addEventListener(
+    "click",
+    renderChemistryLessons
+  );
 }
 
 function showStats() {
