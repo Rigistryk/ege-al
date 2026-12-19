@@ -122,6 +122,56 @@ if (page === "plan") {
   return;
 }
 
+
+    const text = document.createElement("span");
+    text.textContent =
+      `Неделя ${task.week} · ${task.subject}: ${task.title}`;
+
+    item.appendChild(checkbox);
+    item.appendChild(text);
+    container.appendChild(item);
+  });
+
+  function updatePlanProgress() {
+    const current = JSON.parse(
+      localStorage.getItem("studyPlanDone") || "[]"
+    );
+
+    const percent = Math.round(
+      current.length / tasks.length * 100
+    );
+
+    notice.querySelector("#planProgress").textContent =
+      `${current.length} из ${tasks.length} занятий выполнено (${percent}%)`;
+
+    notice.querySelector("#planProgressBar").style.width =
+      `${percent}%`;
+  }
+
+  updatePlanProgress();
+}
+
+
+  if (page === "chemistry") {
+    renderChemistryLessons();
+    return;
+  }
+
+  if (page === "biology") {
+  renderBiologyLessons();
+  return;
+}
+
+  if (page === "tutor") {
+    title.textContent = "AI-преподаватель";
+    description.textContent =
+      "Разбор сложных тем, заданий и ошибок.";
+    detail.querySelector(".notice").textContent =
+      "Подключение AI-преподавателя добавим отдельным этапом.";
+    return;
+  }
+
+}
 function renderStudyPlan() {
   title.textContent = "План подготовки";
   description.textContent =
@@ -256,58 +306,7 @@ function renderStudyPlan() {
       );
 
       updatePlanProgress();
-    });
-
-    const text = document.createElement("span");
-    text.textContent =
-      `Неделя ${task.week} · ${task.subject}: ${task.title}`;
-
-    item.appendChild(checkbox);
-    item.appendChild(text);
-    container.appendChild(item);
-  });
-
-  function updatePlanProgress() {
-    const current = JSON.parse(
-      localStorage.getItem("studyPlanDone") || "[]"
-    );
-
-    const percent = Math.round(
-      current.length / tasks.length * 100
-    );
-
-    notice.querySelector("#planProgress").textContent =
-      `${current.length} из ${tasks.length} занятий выполнено (${percent}%)`;
-
-    notice.querySelector("#planProgressBar").style.width =
-      `${percent}%`;
-  }
-
-  updatePlanProgress();
-}
-
-
-  if (page === "chemistry") {
-    renderChemistryLessons();
-    return;
-  }
-
-  if (page === "biology") {
-  renderBiologyLessons();
-  return;
-}
-
-  if (page === "tutor") {
-    title.textContent = "AI-преподаватель";
-    description.textContent =
-      "Разбор сложных тем, заданий и ошибок.";
-    detail.querySelector(".notice").textContent =
-      "Подключение AI-преподавателя добавим отдельным этапом.";
-    return;
-  }
-
-}
-
+    }
 function showDiagnostic() {
   title.textContent = "Входная диагностика";
   description.textContent =
