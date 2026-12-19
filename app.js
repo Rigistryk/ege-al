@@ -1783,3 +1783,4 @@ if ("serviceWorker" in navigator) {
 }
 
 updateProgress();
+alert("JavaScript запустился");
