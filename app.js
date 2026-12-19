@@ -792,32 +792,139 @@ function openChemistryLesson(index) {
   renderTask();
 }
 
+
 function showStats() {
   title.textContent = "Мои результаты";
   description.textContent = "";
 
-  if (!savedResults) {
-    detail.querySelector(".notice").textContent =
-      "Пока нет результатов. Сначала пройди входную диагностику.";
-    return;
-  }
+  const notice = detail.querySelector(".notice");
 
-  detail.querySelector(".notice").innerHTML = `
-    <h3>Результаты диагностики</h3>
-    <p>Химия: <b>${savedResults.chemistry} из 4</b></p>
-    <p>Биология: <b>${savedResults.biology} из 4</b></p>
-    <p>Всего: <b>${savedResults.total} из 8</b></p>
-    <h3>Темы для повторения</h3>
-    ${savedResults.weak.length
-      ? savedResults.weak.map(t => `<p>• ${t}</p>`).join("")
-      : "<p>Ошибок нет! Отличный результат.</p>"}
-    <button id="retryQuiz" style="
-      margin-top:12px;padding:12px;border:0;
-      border-radius:10px;background:#8178ff;color:white">
-      Пройти диагностику заново
-    </button>
+  const lessonResults = JSON.parse(
+    localStorage.getItem("chemistryLessonResults") || "{}"
+  );
+
+  const completed = Object.keys(lessonResults).length;
+
+  let correctAnswers = 0;
+  let totalAnswers = 0;
+
+  Object.values(lessonResults).forEach(result => {
+    correctAnswers += result.score || 0;
+    totalAnswers += result.total || 0;
+  });
+
+  const percent = totalAnswers
+    ? Math.round(correctAnswers / totalAnswers * 100)
+    : 0;
+
+  notice.innerHTML = `
+    <h3>Общий прогресс</h3>
+
+    <div style="
+      padding:15px;
+      margin:12px 0;
+      background:#202b40;
+      border-radius:12px;
+    ">
+      <p>Пройдено тем химии:
+        <b>${completed} из 12</b>
+      </p>
+
+      <p>Правильных ответов:
+        <b>${correctAnswers} из ${totalAnswers}</b>
+      </p>
+
+      <p>Успешность:
+        <b>${percent}%</b>
+      </p>
+
+      <div style="
+        height:9px;
+        background:#303b50;
+        border-radius:10px;
+        overflow:hidden;
+        margin-top:12px;
+      ">
+        <div style="
+          width:${percent}%;
+          height:100%;
+          background:#9b7cff;
+        "></div>
+      </div>
+    </div>
+
+    <h3>Результаты по темам</h3>
+
+    ${
+      completed
+        ? chemistryLessons.map((lesson, index) => {
+            const result = lessonResults[index];
+
+            return result
+              ? `
+                <div style="
+                  padding:12px;
+                  margin:9px 0;
+                  background:#202b40;
+                  border-radius:10px;
+                ">
+                  <b>${lesson.title}</b>
+                  <p>
+                    Результат:
+                    ${result.score} из ${result.total}
+                  </p>
+                </div>
+              `
+              : `
+                <div style="
+                  padding:12px;
+                  margin:9px 0;
+                  background:#202b40;
+                  border-radius:10px;
+                ">
+                  ${lesson.title}
+                  <p style="color:#a8a8b8">
+                    Ещё не пройдена
+                  </p>
+                </div>
+              `;
+          }).join("")
+        : "<p>Пока нет пройденных тем. Начни тренировку по химии!</p>"
+    }
+
+    <h3>Входная диагностика</h3>
+
+    ${
+      savedResults
+        ? `
+          <p>Химия: <b>${savedResults.chemistry} из 4</b></p>
+          <p>Биология: <b>${savedResults.biology} из 4</b></p>
+          <p>Всего: <b>${savedResults.total} из 8</b></p>
+
+          <h3>Темы для повторения</h3>
+
+          ${
+            savedResults.weak && savedResults.weak.length
+              ? savedResults.weak.map(t => `<p>• ${t}</p>`).join("")
+              : "<p>Ошибок нет! Отличный результат.</p>"
+          }
+
+          <button id="retryQuiz" style="
+            margin-top:12px;
+            padding:12px;
+            border:0;
+            border-radius:10px;
+            background:#8178ff;
+            color:white;
+          ">
+            Пройти диагностику заново
+          </button>
+        `
+        : "<p>Входная диагностика ещё не пройдена.</p>"
+    }
   `;
 }
+
 
 detail.addEventListener("click", event => {
   if (event.target.id === "checkQuiz") {
