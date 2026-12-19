@@ -131,9 +131,12 @@ function showPage(page) {
   }
 
   if (page === "biology") {
-  renderBiologyLessons();
+  title.textContent = "Проверка биологии";
+  description.textContent = "Кнопка биологии работает!";
+  detail.querySelector(".notice").innerHTML =
+    "<h3>Биология открывается правильно</h3>";
   return;
-  }
+}
 
   if (page === "tutor") {
     title.textContent = "AI-преподаватель";
