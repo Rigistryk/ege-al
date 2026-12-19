@@ -116,14 +116,176 @@ function showPage(page) {
     return;
   }
 
-  if (page === "plan") {
-    title.textContent = "План подготовки";
-    description.textContent =
-      "Твой индивидуальный календарь будет строиться на основании результатов диагностики.";
-    detail.querySelector(".notice").textContent =
-      "Химия — 1 июня 2027 года, биология — 15 июня 2027 года. После диагностики определим приоритетные темы.";
-    return;
+  
+if (page === "plan") {
+  renderStudyPlan();
+  return;
+}
+
+function renderStudyPlan() {
+  title.textContent = "План подготовки";
+  description.textContent =
+    "Твой персональный календарь подготовки к ЕГЭ 2027.";
+
+  const notice = detail.querySelector(".notice");
+
+  const chemistryResults = JSON.parse(
+    localStorage.getItem("chemistryLessonResults") || "{}"
+  );
+
+  const biologyResults = JSON.parse(
+    localStorage.getItem("biologyLessonResults") || "{}"
+  );
+
+  const diagnostic = JSON.parse(
+    localStorage.getItem("egeResults") || "null"
+  );
+
+  const chemistryScore = diagnostic
+    ? diagnostic.chemistry
+    : 0;
+
+  const biologyScore = diagnostic
+    ? diagnostic.biology
+    : 0;
+
+  const chemistryPriority =
+    chemistryScore <= biologyScore
+      ? "Химия"
+      : "Биология";
+
+  const subjects = [
+    { name: "Химия", lessons: chemistryLessons },
+    { name: "Биология", lessons: biologyLessons }
+  ];
+
+  const tasks = [];
+
+  for (let week = 0; week < 12; week++) {
+    subjects.forEach(subject => {
+      const lessonIndex = week % subject.lessons.length;
+      const lesson = subject.lessons[lessonIndex];
+
+      tasks.push({
+        subject: subject.name,
+        title: lesson.title,
+        week: week + 1
+      });
+    });
   }
+
+  const saved = JSON.parse(
+    localStorage.getItem("studyPlanDone") || "[]"
+  );
+
+  notice.innerHTML = `
+    <h3>Твоя цель — 90+ баллов</h3>
+
+    <div style="
+      background:#202b40;
+      padding:15px;
+      border-radius:12px;
+      margin:12px 0;
+    ">
+      <p>Приоритетное направление:</p>
+      <h2>${diagnostic ? chemistryPriority : "Сначала пройди диагностику"}</h2>
+      <p>Рекомендуется заниматься обоими предметами регулярно.</p>
+    </div>
+
+    <h3>Учебный календарь</h3>
+
+    <p>План на 12 недель. Выполняй занятия и отмечай их.</p>
+
+    <div id="studyTasks"></div>
+
+    <div style="
+      background:#202b40;
+      padding:15px;
+      border-radius:12px;
+      margin-top:15px;
+    ">
+      <h3>Мой прогресс</h3>
+      <p id="planProgress"></p>
+      <div style="
+        height:9px;
+        background:#303b50;
+        border-radius:10px;
+        overflow:hidden;
+      ">
+        <div id="planProgressBar" style="
+          height:100%;
+          background:#9b7cff;
+          width:0%;
+        "></div>
+      </div>
+    </div>
+  `;
+
+  const container = notice.querySelector("#studyTasks");
+
+  tasks.forEach((task, index) => {
+    const item = document.createElement("label");
+
+    item.style.cssText = `
+      display:block;
+      background:#202b40;
+      padding:13px;
+      margin:9px 0;
+      border-radius:10px;
+    `;
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = saved.includes(index);
+    checkbox.style.marginRight = "10px";
+
+    checkbox.addEventListener("change", () => {
+      let current = JSON.parse(
+        localStorage.getItem("studyPlanDone") || "[]"
+      );
+
+      if (checkbox.checked) {
+        if (!current.includes(index)) current.push(index);
+      } else {
+        current = current.filter(value => value !== index);
+      }
+
+      localStorage.setItem(
+        "studyPlanDone",
+        JSON.stringify(current)
+      );
+
+      updatePlanProgress();
+    });
+
+    const text = document.createElement("span");
+    text.textContent =
+      `Неделя ${task.week} · ${task.subject}: ${task.title}`;
+
+    item.appendChild(checkbox);
+    item.appendChild(text);
+    container.appendChild(item);
+  });
+
+  function updatePlanProgress() {
+    const current = JSON.parse(
+      localStorage.getItem("studyPlanDone") || "[]"
+    );
+
+    const percent = Math.round(
+      current.length / tasks.length * 100
+    );
+
+    notice.querySelector("#planProgress").textContent =
+      `${current.length} из ${tasks.length} занятий выполнено (${percent}%)`;
+
+    notice.querySelector("#planProgressBar").style.width =
+      `${percent}%`;
+  }
+
+  updatePlanProgress();
+}
+
 
   if (page === "chemistry") {
     renderChemistryLessons();
