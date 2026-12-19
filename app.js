@@ -131,10 +131,7 @@ function showPage(page) {
   }
 
   if (page === "biology") {
-  title.textContent = "Проверка биологии";
-  description.textContent = "Кнопка биологии работает!";
-  detail.querySelector(".notice").innerHTML =
-    "<h3>Биология открывается правильно</h3>";
+  renderBiologyLessons();
   return;
 }
 
