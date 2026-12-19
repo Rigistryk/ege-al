@@ -288,7 +288,6 @@ const chemistryLessons = [
     answer: 2,
     explanation: "В высшем оксиде сера имеет степень окисления +6. Формула — SO₃."
   }
-];
 
 ];
 
