@@ -102,6 +102,7 @@ function updateProgress() {
 }
 
 
+
 function showPage(page) {
   detail.classList.remove("hidden");
   detail.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -116,41 +117,10 @@ function showPage(page) {
     return;
   }
 
-  
-if (page === "plan") {
-  renderStudyPlan();
-  return;
-}
-
-
-    const text = document.createElement("span");
-    text.textContent =
-      `Неделя ${task.week} · ${task.subject}: ${task.title}`;
-
-    item.appendChild(checkbox);
-    item.appendChild(text);
-    container.appendChild(item);
-  });
-
-  function updatePlanProgress() {
-    const current = JSON.parse(
-      localStorage.getItem("studyPlanDone") || "[]"
-    );
-
-    const percent = Math.round(
-      current.length / tasks.length * 100
-    );
-
-    notice.querySelector("#planProgress").textContent =
-      `${current.length} из ${tasks.length} занятий выполнено (${percent}%)`;
-
-    notice.querySelector("#planProgressBar").style.width =
-      `${percent}%`;
+  if (page === "plan") {
+    renderStudyPlan();
+    return;
   }
-
-  updatePlanProgress();
-}
-
 
   if (page === "chemistry") {
     renderChemistryLessons();
@@ -158,15 +128,16 @@ if (page === "plan") {
   }
 
   if (page === "biology") {
-  renderBiologyLessons();
-  return;
+    renderBiologyLessons();
+    return;
+  }
+
+  if (page === "tutor") {
+    renderTutor();
+    return;
+  }
 }
 
-
-if (page === "tutor") {
-  renderTutor();
-  return;
-}
 function renderTutor() {
   title.textContent = "AI-преподаватель";
   description.textContent =
@@ -215,7 +186,6 @@ function renderTutor() {
   `;
 }
 
-}
 function renderStudyPlan() {
   title.textContent = "План подготовки";
   description.textContent =
@@ -248,45 +218,43 @@ function renderStudyPlan() {
       ? "Химия"
       : "Биология";
 
-  
-const subjects = [
-  {
-    name: "Химия",
-    lessons: chemistryLessons,
-    results: chemistryResults
-  },
-  {
-    name: "Биология",
-    lessons: biologyLessons,
-    results: biologyResults
-  }
-];
+  const subjects = [
+    {
+      name: "Химия",
+      lessons: chemistryLessons,
+      results: chemistryResults
+    },
+    {
+      name: "Биология",
+      lessons: biologyLessons,
+      results: biologyResults
+    }
+  ];
 
-const tasks = [];
+  const tasks = [];
 
-subjects.forEach(subject => {
-  const orderedLessons = subject.lessons
-    .map((lesson, index) => {
-      const result = subject.results[index];
+  subjects.forEach(subject => {
+    const orderedLessons = subject.lessons
+      .map((lesson, index) => {
+        const result = subject.results[index];
 
-      return {
-        lesson,
-        accuracy: result
-          ? result.score / result.total
-          : -1
-      };
-    })
-    .sort((a, b) => a.accuracy - b.accuracy);
+        return {
+          lesson,
+          accuracy: result
+            ? result.score / result.total
+            : -1
+        };
+      })
+      .sort((a, b) => a.accuracy - b.accuracy);
 
-  orderedLessons.forEach((item, index) => {
-    tasks.push({
-      subject: subject.name,
-      title: item.lesson.title,
-      week: index + 1
+    orderedLessons.forEach((item, index) => {
+      tasks.push({
+        subject: subject.name,
+        title: item.lesson.title,
+        week: index + 1
+      });
     });
   });
-});
-
 
   const saved = JSON.parse(
     localStorage.getItem("studyPlanDone") || "[]"
@@ -307,7 +275,6 @@ subjects.forEach(subject => {
     </div>
 
     <h3>Учебный календарь</h3>
-
     <p>План на 12 недель. Выполняй занятия и отмечай их.</p>
 
     <div id="studyTasks"></div>
@@ -359,7 +326,9 @@ subjects.forEach(subject => {
       );
 
       if (checkbox.checked) {
-        if (!current.includes(index)) current.push(index);
+        if (!current.includes(index)) {
+          current.push(index);
+        }
       } else {
         current = current.filter(value => value !== index);
       }
@@ -370,7 +339,36 @@ subjects.forEach(subject => {
       );
 
       updatePlanProgress();
-    }
+    });
+
+    const text = document.createElement("span");
+    text.textContent =
+      `Неделя ${task.week} · ${task.subject}: ${task.title}`;
+
+    item.appendChild(checkbox);
+    item.appendChild(text);
+    container.appendChild(item);
+  });
+
+  function updatePlanProgress() {
+    const current = JSON.parse(
+      localStorage.getItem("studyPlanDone") || "[]"
+    );
+
+    const percent = tasks.length
+      ? Math.round(current.length / tasks.length * 100)
+      : 0;
+
+    notice.querySelector("#planProgress").textContent =
+      `${current.length} из ${tasks.length} занятий выполнено (${percent}%)`;
+
+    notice.querySelector("#planProgressBar").style.width =
+      `${percent}%`;
+  }
+
+  updatePlanProgress();
+}
+
 function showDiagnostic() {
   title.textContent = "Входная диагностика";
   description.textContent =
