@@ -1316,137 +1316,162 @@ function openChemistryLesson(index) {
 }
 
 
+
 function showStats() {
   title.textContent = "Мои результаты";
-  description.textContent = "";
+  description.textContent =
+    "Твой прогресс по химии и биологии.";
 
   const notice = detail.querySelector(".notice");
 
-  const lessonResults = JSON.parse(
+  const chemistryResults = JSON.parse(
     localStorage.getItem("chemistryLessonResults") || "{}"
   );
 
-  const completed = Object.keys(lessonResults).length;
+  const biologyResults = JSON.parse(
+    localStorage.getItem("biologyLessonResults") || "{}"
+  );
 
-  let correctAnswers = 0;
-  let totalAnswers = 0;
+  function calculate(results) {
+    const values = Object.values(results);
 
-  Object.values(lessonResults).forEach(result => {
-    correctAnswers += result.score || 0;
-    totalAnswers += result.total || 0;
-  });
+    const completed = values.length;
 
-  const percent = totalAnswers
-    ? Math.round(correctAnswers / totalAnswers * 100)
+    const correct = values.reduce(
+      (sum, result) => sum + (result.score || 0), 0
+    );
+
+    const total = values.reduce(
+      (sum, result) => sum + (result.total || 0), 0
+    );
+
+    const percent = total
+      ? Math.round(correct / total * 100)
+      : 0;
+
+    return { completed, correct, total, percent };
+  }
+
+  const chemistry = calculate(chemistryResults);
+  const biology = calculate(biologyResults);
+
+  const allCorrect = chemistry.correct + biology.correct;
+  const allTotal = chemistry.total + biology.total;
+
+  const allPercent = allTotal
+    ? Math.round(allCorrect / allTotal * 100)
     : 0;
+
+  function renderSubject(name, lessons, results, stats) {
+    return `
+      <h3>${name}</h3>
+
+      <div style="
+        padding:15px;
+        margin:12px 0;
+        background:#202b40;
+        border-radius:12px;
+      ">
+        <p>Пройдено тем:
+          <b>${stats.completed} из ${lessons.length}</b>
+        </p>
+
+        <p>Правильных ответов:
+          <b>${stats.correct} из ${stats.total}</b>
+        </p>
+
+        <p>Успешность:
+          <b>${stats.percent}%</b>
+        </p>
+
+        <div style="
+          height:9px;
+          background:#303b50;
+          border-radius:10px;
+          overflow:hidden;
+          margin-top:12px;
+        ">
+          <div style="
+            width:${stats.percent}%;
+            height:100%;
+            background:#9b7cff;
+          "></div>
+        </div>
+      </div>
+
+      <h4>Результаты по темам</h4>
+
+      ${lessons.map((lesson, index) => {
+        const result = results[index];
+
+        return `
+          <div style="
+            padding:12px;
+            margin:9px 0;
+            background:#202b40;
+            border-radius:10px;
+          ">
+            <b>${lesson.title}</b>
+
+            <p>
+              ${result
+                ? `Результат: ${result.score} из ${result.total}`
+                : "Ещё не пройдена"}
+            </p>
+          </div>
+        `;
+      }).join("")}
+    `;
+  }
 
   notice.innerHTML = `
     <h3>Общий прогресс</h3>
 
     <div style="
-      padding:15px;
+      padding:18px;
       margin:12px 0;
       background:#202b40;
       border-radius:12px;
+      text-align:center;
     ">
-      <p>Пройдено тем химии:
-        <b>${completed} из 12</b>
-      </p>
-
-      <p>Правильных ответов:
-        <b>${correctAnswers} из ${totalAnswers}</b>
-      </p>
-
-      <p>Успешность:
-        <b>${percent}%</b>
-      </p>
-
-      <div style="
-        height:9px;
-        background:#303b50;
-        border-radius:10px;
-        overflow:hidden;
-        margin-top:12px;
-      ">
-        <div style="
-          width:${percent}%;
-          height:100%;
-          background:#9b7cff;
-        "></div>
+      <div style="font-size:32px;font-weight:bold">
+        ${allPercent}%
       </div>
+
+      <p>Правильных ответов: ${allCorrect} из ${allTotal}</p>
+      <p>Пройдено тем: ${
+        chemistry.completed + biology.completed
+      } из ${chemistryLessons.length + biologyLessons.length}</p>
     </div>
 
-    <h3>Результаты по темам</h3>
+    ${renderSubject(
+      "⚗️ Химия",
+      chemistryLessons,
+      chemistryResults,
+      chemistry
+    )}
 
-    ${
-      completed
-        ? chemistryLessons.map((lesson, index) => {
-            const result = lessonResults[index];
-
-            return result
-              ? `
-                <div style="
-                  padding:12px;
-                  margin:9px 0;
-                  background:#202b40;
-                  border-radius:10px;
-                ">
-                  <b>${lesson.title}</b>
-                  <p>
-                    Результат:
-                    ${result.score} из ${result.total}
-                  </p>
-                </div>
-              `
-              : `
-                <div style="
-                  padding:12px;
-                  margin:9px 0;
-                  background:#202b40;
-                  border-radius:10px;
-                ">
-                  ${lesson.title}
-                  <p style="color:#a8a8b8">
-                    Ещё не пройдена
-                  </p>
-                </div>
-              `;
-          }).join("")
-        : "<p>Пока нет пройденных тем. Начни тренировку по химии!</p>"
-    }
+    ${renderSubject(
+      "🧬 Биология",
+      biologyLessons,
+      biologyResults,
+      biology
+    )}
 
     <h3>Входная диагностика</h3>
 
     ${
       savedResults
         ? `
-          <p>Химия: <b>${savedResults.chemistry} из 4</b></p>
-          <p>Биология: <b>${savedResults.biology} из 4</b></p>
-          <p>Всего: <b>${savedResults.total} из 8</b></p>
-
-          <h3>Темы для повторения</h3>
-
-          ${
-            savedResults.weak && savedResults.weak.length
-              ? savedResults.weak.map(t => `<p>• ${t}</p>`).join("")
-              : "<p>Ошибок нет! Отличный результат.</p>"
-          }
-
-          <button id="retryQuiz" style="
-            margin-top:12px;
-            padding:12px;
-            border:0;
-            border-radius:10px;
-            background:#8178ff;
-            color:white;
-          ">
-            Пройти диагностику заново
-          </button>
+          <p>Химия: ${savedResults.chemistry} из 4</p>
+          <p>Биология: ${savedResults.biology} из 4</p>
+          <p>Всего: ${savedResults.total} из 8</p>
         `
-        : "<p>Входная диагностика ещё не пройдена.</p>"
+        : "<p>Диагностика ещё не пройдена.</p>"
     }
   `;
 }
+
 
 
 detail.addEventListener("click", event => {
