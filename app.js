@@ -101,6 +101,7 @@ function updateProgress() {
     `${savedResults.total / questions.length * 100}%`;
 }
 
+
 function showPage(page) {
   detail.classList.remove("hidden");
   detail.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -120,31 +121,33 @@ function showPage(page) {
     description.textContent =
       "Твой индивидуальный календарь будет строиться на основании результатов диагностики.";
     detail.querySelector(".notice").textContent =
-      "Даты экзаменов 2027: химия — 1 июня, биология — 15 июня. После диагностики определим приоритетные темы.";
+      "Химия — 1 июня 2027 года, биология — 15 июня 2027 года. После диагностики определим приоритетные темы.";
     return;
   }
-  if (page === "chemistry" || page === "biology") {
+
   if (page === "chemistry") {
     renderChemistryLessons();
     return;
   }
 
-  title.textContent = "Биология";
-  description.textContent =
-    "Здесь будут теория, задания ЕГЭ и подробные объяснения.";
-  detail.querySelector(".notice").textContent =
-    "Учебные материалы по биологии будем добавлять по темам.";
-  return;
-}
-  
+  if (page === "biology") {
+    title.textContent = "Биология";
+    description.textContent =
+      "Теория, задания ЕГЭ и подробные объяснения.";
+    detail.querySelector(".notice").textContent =
+      "Материалы по биологии скоро появятся.";
+    return;
+  }
 
   if (page === "tutor") {
     title.textContent = "AI-преподаватель";
     description.textContent =
-      "Раздел для объяснения сложных тем, разбора заданий и работы над ошибками.";
+      "Разбор сложных тем, заданий и ошибок.";
     detail.querySelector(".notice").textContent =
-      "Подключение настоящего AI-преподавателя добавим отдельным этапом.";
+      "Подключение AI-преподавателя добавим отдельным этапом.";
+    return;
   }
+
 }
 
 function showDiagnostic() {
