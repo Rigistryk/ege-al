@@ -858,6 +858,241 @@ const biologyLessons = [
   }
 ];
 
+function renderBiologyLessons() {
+  title.textContent = "Биология";
+  description.textContent =
+    "Теория, тренировочные задания и разбор ошибок.";
+
+  const notice = detail.querySelector(".notice");
+
+  notice.innerHTML = `
+    <h3>Выбери тему для изучения</h3>
+
+    <div id="biologyTopics"></div>
+  `;
+
+  const topics = notice.querySelector("#biologyTopics");
+
+  biologyLessons.forEach((lesson, index) => {
+    const button = document.createElement("button");
+
+    button.className = "menu-item";
+    button.style.display = "block";
+    button.style.width = "100%";
+    button.style.marginTop = "10px";
+    button.textContent = `${index + 1}. ${lesson.title}`;
+
+    button.addEventListener("click", () => {
+      openBiologyLesson(index);
+    });
+
+    topics.appendChild(button);
+  });
+}
+
+
+function openBiologyLesson(index) {
+  const lesson = biologyLessons[index];
+  const notice = detail.querySelector(".notice");
+
+  if (!lesson || !lesson.tasks) {
+    notice.textContent = "Материалы темы не найдены.";
+    return;
+  }
+
+  let currentTask = 0;
+  let score = 0;
+  let answered = false;
+
+  function renderTask() {
+    const task = lesson.tasks[currentTask];
+
+    notice.innerHTML = `
+      <h2>${lesson.title}</h2>
+
+      <div style="
+        padding:14px;
+        background:#202b40;
+        border-radius:12px;
+        margin:12px 0;
+      ">
+        <h3>Теория</h3>
+        <p>${lesson.theory}</p>
+      </div>
+
+      <p>Задание ${currentTask + 1} из ${lesson.tasks.length}</p>
+
+      <div style="
+        height:7px;
+        background:#303b50;
+        border-radius:10px;
+        overflow:hidden;
+        margin:12px 0;
+      ">
+        <div style="
+          width:${((currentTask + 1) / lesson.tasks.length) * 100}%;
+          height:100%;
+          background:#9b7cff;
+        "></div>
+      </div>
+
+      <h3>${task.question}</h3>
+
+      <div id="biologyOptions">
+        ${task.options.map((option, i) => `
+          <label style="
+            display:block;
+            padding:12px;
+            margin:9px 0;
+            background:#202b40;
+            border-radius:10px;
+          ">
+            <input
+              type="radio"
+              name="biologyAnswer"
+              value="${i}"
+              style="margin-right:8px"
+            >
+            ${option}
+          </label>
+        `).join("")}
+      </div>
+
+      <div id="biologyFeedback"></div>
+
+      <button
+        class="menu-item"
+        id="checkBiologyAnswer"
+        style="margin-top:12px"
+      >
+        Проверить ответ
+      </button>
+
+      <button
+        class="menu-item"
+        id="backToBiology"
+        style="margin-top:8px"
+      >
+        Назад к темам
+      </button>
+    `;
+
+    notice.querySelector("#checkBiologyAnswer").onclick =
+      checkAnswer;
+
+    notice.querySelector("#backToBiology").onclick =
+      renderBiologyLessons;
+  }
+
+  function checkAnswer() {
+    if (answered) return;
+
+    const selected = notice.querySelector(
+      'input[name="biologyAnswer"]:checked'
+    );
+
+    if (!selected) {
+      notice.querySelector("#biologyFeedback").innerHTML =
+        "<p style='color:#ffbd69'>Выбери вариант ответа.</p>";
+      return;
+    }
+
+    answered = true;
+
+    const task = lesson.tasks[currentTask];
+    const correct = Number(selected.value) === task.answer;
+
+    if (correct) score++;
+
+    notice.querySelector("#biologyFeedback").innerHTML = `
+      <div style="
+        padding:13px;
+        margin-top:12px;
+        background:#202b40;
+        border-radius:10px;
+      ">
+        <b style="color:${correct ? "#5bd6a2" : "#ff8585"}">
+          ${correct ? "Правильно!" : "Ответ неверный"}
+        </b>
+        <p>${task.explanation}</p>
+      </div>
+
+      <button
+        class="menu-item"
+        id="nextBiologyTask"
+        style="margin-top:12px"
+      >
+        ${currentTask === lesson.tasks.length - 1
+          ? "Завершить тему"
+          : "Следующее задание"}
+      </button>
+    `;
+
+    notice.querySelector("#nextBiologyTask").onclick =
+      nextTask;
+  }
+
+  function nextTask() {
+    if (currentTask < lesson.tasks.length - 1) {
+      currentTask++;
+      answered = false;
+      renderTask();
+    } else {
+      finishLesson();
+    }
+  }
+
+  function finishLesson() {
+    const results = JSON.parse(
+      localStorage.getItem("biologyLessonResults") || "{}"
+    );
+
+    results[index] = {
+      score: score,
+      total: lesson.tasks.length,
+      date: new Date().toISOString()
+    };
+
+    localStorage.setItem(
+      "biologyLessonResults",
+      JSON.stringify(results)
+    );
+
+    notice.innerHTML = `
+      <h2>Тема завершена!</h2>
+
+      <div style="
+        padding:20px;
+        margin:15px 0;
+        background:#202b40;
+        border-radius:12px;
+        text-align:center;
+      ">
+        <div style="font-size:32px;font-weight:bold">
+          ${score} из ${lesson.tasks.length}
+        </div>
+
+        <p>
+          ${score === lesson.tasks.length
+            ? "Отличный результат!"
+            : score >= 2
+              ? "Хорошая работа! Продолжай."
+              : "Повтори теорию и попробуй ещё раз."}
+        </p>
+      </div>
+
+      <button class="menu-item" id="backToBiologyTopics">
+        К списку тем
+      </button>
+    `;
+
+    notice.querySelector("#backToBiologyTopics").onclick =
+      renderBiologyLessons;
+  }
+
+  renderTask();
+}
+
 function renderChemistryLessons() {
   title.textContent = "Химия — теория и практика";
   description.textContent = "Изучай темы последовательно и проверяй знания после каждой.";
