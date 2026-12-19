@@ -124,11 +124,18 @@ function showPage(page) {
     return;
   }
   if (page === "chemistry" || page === "biology") {
-    title.textContent = page === "chemistry" ? "Химия" : "Биология";
-    description.textContent =
-      "Здесь будут теория, задания ЕГЭ, практические упражнения и подробные объяснения.";
-    detail.querySelector(".notice").textContent =
-      "Учебные материалы будем добавлять по темам и уровню сложност
+  if (page === "chemistry") {
+    renderChemistryLessons();
+    return;
+  }
+
+  title.textContent = "Биология";
+  description.textContent =
+    "Здесь будут теория, задания ЕГЭ и подробные объяснения.";
+  detail.querySelector(".notice").textContent =
+    "Учебные материалы по биологии будем добавлять по темам.";
+  return;
+}
   
 
   if (page === "tutor") {
