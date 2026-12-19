@@ -598,6 +598,7 @@ function renderChemistryLessons() {
 
   detail.appendChild(container);
 }
+
 function openChemistryLesson(index) {
   const lesson = chemistryLessons[index];
   const taskSet = chemistryTasks[index];
@@ -614,7 +615,6 @@ function openChemistryLesson(index) {
 
     notice.querySelector("#backToChemistry").onclick =
       renderChemistryLessons;
-
     return;
   }
 
@@ -628,10 +628,7 @@ function openChemistryLesson(index) {
 
     notice.innerHTML = `
       <h2>${lesson.title}</h2>
-
-      <p>
-        Задание ${currentTask + 1} из ${tasks.length}
-      </p>
+      <p>Задание ${currentTask + 1} из ${tasks.length}</p>
 
       <div style="
         height:7px;
@@ -702,11 +699,10 @@ function openChemistryLesson(index) {
 
     answered = true;
 
-    const correct = Number(selected.value) === tasks[currentTask].answer;
+    const correct =
+      Number(selected.value) === tasks[currentTask].answer;
 
-    if (correct) {
-      score++;
-    }
+    if (correct) score++;
 
     notice.querySelector("#taskFeedback").innerHTML = `
       <div style="
@@ -718,7 +714,6 @@ function openChemistryLesson(index) {
         <b style="color:${correct ? "#5bd6a2" : "#ff8585"}">
           ${correct ? "Правильно!" : "Ответ неверный"}
         </b>
-
         <p>${tasks[currentTask].explanation}</p>
       </div>
 
@@ -796,6 +791,7 @@ function openChemistryLesson(index) {
 
   renderTask();
 }
+
 function showStats() {
   title.textContent = "Мои результаты";
   description.textContent = "";
