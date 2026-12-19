@@ -167,7 +167,6 @@ if (page === "tutor") {
   renderTutor();
   return;
 }
-
 function renderTutor() {
   title.textContent = "AI-преподаватель";
   description.textContent =
@@ -215,7 +214,6 @@ function renderTutor() {
     </div>
   `;
 }
-
 
 }
 function renderStudyPlan() {
