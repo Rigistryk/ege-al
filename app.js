@@ -162,14 +162,60 @@ if (page === "plan") {
   return;
 }
 
-  if (page === "tutor") {
-    title.textContent = "AI-преподаватель";
-    description.textContent =
-      "Разбор сложных тем, заданий и ошибок.";
-    detail.querySelector(".notice").textContent =
-      "Подключение AI-преподавателя добавим отдельным этапом.";
-    return;
-  }
+
+if (page === "tutor") {
+  renderTutor();
+  return;
+}
+
+function renderTutor() {
+  title.textContent = "AI-преподаватель";
+  description.textContent =
+    "Твой персональный помощник по химии и биологии.";
+
+  const notice = detail.querySelector(".notice");
+
+  notice.innerHTML = `
+    <h3>Привет! Я твой AI-преподаватель 👋</h3>
+
+    <p>
+      Помогу разобраться в сложных темах,
+      подготовиться к ЕГЭ и разобрать ошибки.
+    </p>
+
+    <label>Выбери предмет:</label>
+
+    <select id="tutorSubject"
+      style="width:100%;padding:12px;margin:10px 0;
+      border-radius:10px;background:#202b40;color:white">
+      <option value="Химия">Химия</option>
+      <option value="Биология">Биология</option>
+    </select>
+
+    <label>Напиши свой вопрос:</label>
+
+    <textarea id="tutorQuestion"
+      placeholder="Например: объясни электролитическую диссоциацию..."
+      style="width:100%;min-height:110px;padding:12px;
+      margin-top:10px;border-radius:10px;
+      background:#202b40;color:white;box-sizing:border-box">
+    </textarea>
+
+    <button id="askTutor"
+      style="width:100%;padding:14px;margin-top:12px;
+      border:0;border-radius:10px;background:#8178ff;
+      color:white;font-weight:bold">
+      Задать вопрос
+    </button>
+
+    <div id="tutorAnswer"
+      style="margin-top:15px;padding:12px;
+      background:#202b40;border-radius:10px">
+      Здесь появится ответ преподавателя.
+    </div>
+  `;
+}
+
 
 }
 function renderStudyPlan() {
