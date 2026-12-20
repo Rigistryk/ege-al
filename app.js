@@ -222,8 +222,13 @@ detail.addEventListener("click", async (event) => {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "Не удалось получить ответ.");
-    }
+  throw new Error(
+    (data.error || "Ошибка Gemini") +
+    " | Код: " + (data.status || "неизвестен") +
+    " | Статус: " + (data.googleStatus || "неизвестен") +
+    " | Причина: " + (data.details || "не указана")
+  );
+}
 
     answer.textContent = data.answer;
 
