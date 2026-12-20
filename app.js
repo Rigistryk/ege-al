@@ -206,7 +206,7 @@ detail.addEventListener("click", async (event) => {
 
   try {
     const response = await fetch(
-      "https://ege-ai-server.alisashch356.workers.dev/",
+      "https://ege-ai-backend.onrender.com/api/teacher",
       {
         method: "POST",
         headers: {
