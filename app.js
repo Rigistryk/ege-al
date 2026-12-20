@@ -1400,7 +1400,7 @@ function renderChemistryLessons() {
     container.appendChild(button);
   });
 
-  detail.appendChild(container);
+  detail.querySelector(".notice").appendChild(container);
 }
 
 function openChemistryLesson(index) {
