@@ -187,130 +187,64 @@ function renderTutor() {
 }
 
 detail.addEventListener("click", async (event) => {
-  const button = event.target.closest("#askTutor");
+    try {
+    const q = question.toLowerCase();
+    let explanation = "";
 
-  if (!button) return;
+    const knowledge = subject === "Химия"
+      ? [
+          {
+            words: ["атом", "электрон", "сера"],
+            text: "Атом состоит из ядра и электронов. Электроны распределяются по энергетическим уровням. У серы (Z = 16) распределение электронов: 2, 8, 6. На внешнем уровне 6 электронов."
+          },
+          {
+            words: ["моль", "количество вещества"],
+            text: "Количество вещества обозначается n и измеряется в молях. Формула: n = m / M, где m — масса вещества, M — молярная масса."
+          },
+          {
+            words: ["степень окисления"],
+            text: "Степень окисления — условный заряд атома в соединении. В простых веществах она равна 0. Сумма степеней окисления в нейтральном соединении равна 0."
+          },
+          {
+            words: ["связь", "химическая связь"],
+            text: "Основные виды химической связи: ионная, ковалентная (полярная и неполярная) и металлическая. Ковалентная связь образуется за счёт общих электронных пар."
+          }
+        ]
+      : [
+          {
+            words: ["клетка", "органоид"],
+            text: "Клетка — структурная и функциональная единица живого организма. Основные органоиды: ядро, митохондрии, рибосомы, ЭПС, аппарат Гольджи."
+          },
+          {
+            words: ["днк", "ген", "наследственность"],
+            text: "ДНК — молекула, хранящая наследственную информацию. Ген — участок ДНК, несущий информацию о признаке или функциональном продукте."
+          },
+          {
+            words: ["фотосинтез"],
+            text: "Фотосинтез — процесс образования органических веществ из углекислого газа и воды с использованием энергии света. Происходит в хлоропластах."
+          },
+          {
+            words: ["митоз", "мейоз"],
+            text: "Митоз приводит к образованию двух генетически сходных дочерних клеток. Мейоз — к образованию четырёх клеток с уменьшенным вдвое набором хромосом."
+          }
+        ];
 
-  const question = detail.querySelector("#tutorQuestion").value.trim();
-  const subject = detail.querySelector("#tutorSubject").value;
-  const answer = detail.querySelector("#tutorAnswer");
-
-  if (!question) {
-    answer.textContent = "Сначала напиши свой вопрос.";
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "Преподаватель думает...";
-  answer.textContent = "Готовлю объяснение...";
-
-  try {
-    const response = await fetch(
-      "https://ege-ai-backend.onrender.com/api/teacher",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          subject: subject,
-          message: question
-        })
-      }
+    const found = knowledge.find(item =>
+      item.words.some(word => q.includes(word))
     );
 
-    const data = await response.json();
+    explanation = found
+      ? found.text
+      : "Пока в моей локальной базе нет готового объяснения именно этой темы. Попробуй уточнить вопрос или указать конкретное понятие из курса ЕГЭ. База знаний будет постепенно расширяться.";
 
-    if (!response.ok) {
-  throw new Error(
-    (data.error || "Ошибка Gemini") +
-    " | Код: " + (data.status || "неизвестен") +
-    " | Статус: " + (data.googleStatus || "неизвестен") +
-    " | Причина: " + (data.details || "не указана")
-  );
-}
-
-    answer.textContent = data.answer;
+    answer.textContent = explanation;
 
   } catch (error) {
-    answer.textContent =
-      "Не удалось связаться с преподавателем. " +
-      error.message +
-      " Попробуй ещё раз.";
-
+    answer.textContent = "Не удалось подготовить объяснение. Попробуй ещё раз.";
   } finally {
     button.disabled = false;
     button.textContent = "Задать вопрос";
   }
-});
-
-function renderStudyPlan() {
-  title.textContent = "План подготовки";
-  description.textContent =
-    "Твой персональный календарь подготовки к ЕГЭ 2027.";
-
-  const notice = detail.querySelector(".notice");
-
-  const chemistryResults = JSON.parse(
-    localStorage.getItem("chemistryLessonResults") || "{}"
-  );
-
-  const biologyResults = JSON.parse(
-    localStorage.getItem("biologyLessonResults") || "{}"
-  );
-
-  const diagnostic = JSON.parse(
-    localStorage.getItem("egeResults") || "null"
-  );
-
-  const chemistryScore = diagnostic
-    ? diagnostic.chemistry
-    : 0;
-
-  const biologyScore = diagnostic
-    ? diagnostic.biology
-    : 0;
-
-  const chemistryPriority =
-    chemistryScore <= biologyScore
-      ? "Химия"
-      : "Биология";
-
-  const subjects = [
-    {
-      name: "Химия",
-      lessons: chemistryLessons,
-      results: chemistryResults
-    },
-    {
-      name: "Биология",
-      lessons: biologyLessons,
-      results: biologyResults
-    }
-  ];
-
-  const tasks = [];
-
-  subjects.forEach(subject => {
-    const orderedLessons = subject.lessons
-      .map((lesson, index) => {
-        const result = subject.results[index];
-
-        return {
-          lesson,
-          accuracy: result
-            ? result.score / result.total
-            : -1
-        };
-      })
-      .sort((a, b) => a.accuracy - b.accuracy);
-
-    orderedLessons.forEach((item, index) => {
-      tasks.push({
-        subject: subject.name,
-        title: item.lesson.title,
-        week: index + 1
-      });
     });
   });
 
