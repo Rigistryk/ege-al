@@ -1374,12 +1374,24 @@ function openBiologyLesson(index) {
   renderTask();
 }
 
+
+
 function renderChemistryLessons() {
   title.textContent = "Химия — теория и практика";
-  description.textContent = "Изучай темы последовательно и проверяй знания после каждой.";
-  
-  detail.querySelector(".notice").innerHTML =
-    "<b>Учебная программа</b><p>Выбери тему, прочитай теорию и выполни тренировочное задание.</p>";
+  description.textContent =
+    "Изучай темы последовательно и проверяй знания после каждой.";
+
+  const notice = detail.querySelector(".notice");
+
+  // Удаляем старые списки, оставшиеся за пределами notice
+  while (notice.nextElementSibling) {
+    notice.nextElementSibling.remove();
+  }
+
+  notice.innerHTML = `
+    <b>Учебная программа</b>
+    <p>Выбери тему, прочитай теорию и выполни тренировочное задание.</p>
+  `;
 
   const container = document.createElement("div");
   container.style.marginTop = "14px";
@@ -1388,6 +1400,7 @@ function renderChemistryLessons() {
     const button = document.createElement("button");
     button.className = "menu-item";
     button.style.marginTop = "9px";
+
     button.innerHTML = `
       <span>⚗️</span>
       <div>
@@ -1396,11 +1409,16 @@ function renderChemistryLessons() {
       </div>
       <strong>›</strong>
     `;
-    button.addEventListener("click", () => openChemistryLesson(index));
+
+    button.addEventListener("click", () => {
+      openChemistryLesson(index);
+    });
+
     container.appendChild(button);
   });
 
-  detail.querySelector(".notice").appendChild(container);
+  // Добавляем список внутрь notice, а не в detail
+  notice.appendChild(container);
 }
 
 function openChemistryLesson(index) {
