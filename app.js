@@ -186,6 +186,59 @@ function renderTutor() {
   `;
 }
 
+detail.addEventListener("click", async (event) => {
+  const button = event.target.closest("#askTutor");
+
+  if (!button) return;
+
+  const question = detail.querySelector("#tutorQuestion").value.trim();
+  const subject = detail.querySelector("#tutorSubject").value;
+  const answer = detail.querySelector("#tutorAnswer");
+
+  if (!question) {
+    answer.textContent = "Сначала напиши свой вопрос.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Преподаватель думает...";
+  answer.textContent = "Готовлю объяснение...";
+
+  try {
+    const response = await fetch(
+      "https://ege-ai-server.alisashch356.workers.dev/",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          subject: subject,
+          message: question
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Не удалось получить ответ.");
+    }
+
+    answer.textContent = data.answer;
+
+  } catch (error) {
+    answer.textContent =
+      "Не удалось связаться с преподавателем. " +
+      error.message +
+      " Попробуй ещё раз.";
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Задать вопрос";
+  }
+});
+
 function renderStudyPlan() {
   title.textContent = "План подготовки";
   description.textContent =
